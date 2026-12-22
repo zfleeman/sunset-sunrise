@@ -18,12 +18,17 @@ function get(d) {
 }
 
 // Show December through the end of the next December, so one winter solstice starts the chart and another ends it.
+// Both ends are in December, so keep the same year while the picked day still fits in it. Otherwise dragging the slider
+// to the end would swap in the next year under your finger, over and over.
+let windowYear = null; // the year of the first December
 function yearWindow() {
-  const date = fromDay(day);
-  const year = date.getUTCMonth() === 11 ? date.getUTCFullYear() : date.getUTCFullYear() - 1;
-  const start = toDay(year, 12, 1);
+  if (day < toDay(windowYear, 12, 1) || day > toDay(windowYear + 1, 12, 31)) windowYear = null;
+  if (windowYear === null) {
+    const date = fromDay(day);
+    windowYear = date.getUTCMonth() === 11 ? date.getUTCFullYear() : date.getUTCFullYear() - 1;
+  }
   const days = [];
-  for (let d = start; d <= toDay(year + 1, 12, 31); d++) days.push(get(d));
+  for (let d = toDay(windowYear, 12, 1); d <= toDay(windowYear + 1, 12, 31); d++) days.push(get(d));
   return days;
 }
 
@@ -71,7 +76,7 @@ function drawWords() {
   if (sun.daylight === 0) headline = "The sun does not come up today!";
   else if (sun.daylight === 1440) headline = "The sun does not set today!";
   else if (nearEquator()) headline = "Every day is almost the same length here";
-  else if (yesterday < 0 && tomorrow >= 0) headline = "This is the shortest day. More sunshine is coming!";
+  else if (yesterday < 0 && tomorrow >= 0) headline = "Shortest day! More sunshine is coming!";
   else if (yesterday > 0 && tomorrow <= 0) headline = "This is the longest day of the year!";
   $("headline").textContent = headline;
   $("subhead").textContent = `${longDate(day)} in ${place.name}`;
@@ -84,8 +89,9 @@ function drawWords() {
     ["More than the shortest day", duration(extra)],
   ];
   $("stats").innerHTML = stats.map(([name, value]) => `<div><dt>${name}</dt><dd>${value}</dd></div>`).join("");
+  $("year-place").textContent = `${place.name}, `; // only shows on paper
   $("year-readout").textContent =
-    `${place.name}, ${shortDate(day)}: sunrise ${time(sun.sunrise)}, sunset ${time(sun.sunset)}, daylight ${duration(sun.daylight)}`;
+    `${shortDate(day)}: sunrise ${time(sun.sunrise)}, sunset ${time(sun.sunset)}, daylight ${duration(sun.daylight)}`;
 }
 
 // ---------- Charts ----------
@@ -225,7 +231,7 @@ function drawMonths() {
     const slot = w / bars.length;
     const scale = (zero - 28) / biggest;
     const size = Math.min(24, slot * 0.6);
-    const small = slot < 60; // on phones, use one-letter months so labels fit
+    const small = slot < 40; // on phones, use one-letter months so labels fit
     return `${bars
       .map((b, i) => {
         const center = (i + 0.5) * slot;
@@ -349,7 +355,7 @@ function drawMonthTable() {
     const left = s.sunrise === null ? 0 : (Math.max(0, s.sunrise) / 1440) * 100;
     const width = Math.min(100 - left, (s.daylight / 1440) * 100);
     rows.push(`<tr data-day="${d}" class="${d === day ? "picked" : ""}">
-      <td><button class="day-button">${format(d, { weekday: "short", month: "short", day: "numeric" })}</button></td>
+      <td><button class="day-button"><span class="weekday">${format(d, { weekday: "short" })}, </span>${shortDate(d)}</button></td>
       <td>${time(s.sunrise)}</td><td>${time(s.sunset)}</td><td>${duration(s.daylight)}</td>
       <td>${change(s.daylight - get(d - 1).daylight)}</td>
       <td class="bar"><div><i style="margin-left:${left}%;width:${width}%"></i></div></td></tr>`);
@@ -376,6 +382,7 @@ function draw() {
   $("day-slider").max = days.at(-1).day;
   $("day-slider").value = day;
   $("day-slider").setAttribute("aria-valuetext", longDate(day));
+  $("day-label").textContent = shortDate(day);
   $("date").value = fromDay(day).toISOString().slice(0, 10);
   drawWords();
   drawSky();
@@ -393,10 +400,17 @@ function pickDay(d) {
   draw();
 }
 
+// Fast fingers can send many slider moves per screen refresh, so draw only once for each refresh.
+let waiting = null;
+function drawSoon(drawing) {
+  cancelAnimationFrame(waiting);
+  waiting = requestAnimationFrame(drawing);
+}
+
 function stop() {
   cancelAnimationFrame(playing);
   playing = null;
-  $("play").textContent = "▶ Play the year";
+  $("play").textContent = "▶ Play";
 }
 
 function play() {
@@ -423,6 +437,7 @@ function startClock() {
 function usePlace(next) {
   place = next;
   cache = new Map();
+  windowYear = null;
   day = todayIn(place.timeZone);
   startClock();
   draw();
@@ -485,16 +500,18 @@ $("date").addEventListener("change", (event) => {
 });
 $("day-slider").addEventListener("input", (event) => {
   stop();
-  pickDay(Number(event.target.value));
+  day = Number(event.target.value);
+  drawSoon(draw);
 });
 $("today").addEventListener("click", () => {
   stop();
+  windowYear = null;
   pickDay(todayIn(place.timeZone));
 });
 $("play").addEventListener("click", () => (playing ? stop() : play()));
 $("clock").addEventListener("input", (event) => {
   clock = Number(event.target.value);
-  drawSky();
+  drawSoon(draw);
 });
 $("year-chart").addEventListener("click", (event) => {
   stop();
@@ -532,6 +549,14 @@ for (const button of document.querySelectorAll("button[data-print]")) {
     window.print();
   });
 }
-window.addEventListener("resize", draw);
+
+// iPhones send "resize" when the address bar slides away while scrolling. Only a new width needs new charts.
+let drawnWidth = window.innerWidth;
+window.addEventListener("resize", () => {
+  if (window.innerWidth === drawnWidth) return;
+  drawnWidth = window.innerWidth;
+  draw();
+});
+
 startClock();
 draw();

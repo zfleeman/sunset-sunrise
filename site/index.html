@@ -14,13 +14,18 @@
     <p id="subhead"></p>
   </header>
 
-  <div class="controls" id="controls">
+  <div class="controls wrap">
+    <label class="field">Place <select id="place"></select></label>
+    <label class="field">Day <input type="date" id="date" required></label>
+    <button id="today">Today</button>
+  </div>
+
+  <!-- This bar stays on screen, so the charts can be watched while the day changes. -->
+  <div class="day-bar">
     <div class="wrap">
-      <label class="field">Place <select id="place"></select></label>
-      <label class="field">Day <input type="date" id="date" required></label>
-      <button id="today">Today</button>
-      <button id="play">▶ Play the year</button>
+      <button id="play">▶ Play</button>
       <input type="range" id="day-slider" aria-label="Day of the year">
+      <strong id="day-label"></strong>
     </div>
   </div>
 
@@ -38,7 +43,7 @@
     <section id="year">
       <h2>Day and night, all year long</h2>
       <p>Each day is one thin stripe, from midnight at the bottom to midnight at the top. Yellow is daytime. Tap any day to pick it.</p>
-      <p class="readout" id="year-readout"></p>
+      <p class="readout"><span id="year-place"></span><span id="year-readout"></span></p>
       <div class="chart" id="year-chart"></div>
       <button data-print="year">Print this chart</button>
     </section>
