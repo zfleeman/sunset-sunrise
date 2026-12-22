@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sun Tracker</title>
+  <meta name="description" content="See how sunrise, sunset and daylight change through the year.">
+  <link rel="icon" href="favicon.svg">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="wrap">
+    <h1 id="headline">Sun Tracker</h1>
+    <p id="subhead"></p>
+  </header>
+
+  <div class="controls" id="controls">
+    <div class="wrap">
+      <label class="field">Place <select id="place"></select></label>
+      <label class="field">Day <input type="date" id="date" required></label>
+      <button id="today">Today</button>
+      <button id="play">▶ Play the year</button>
+      <input type="range" id="day-slider" aria-label="Day of the year">
+    </div>
+  </div>
+
+  <main class="wrap">
+    <p id="message" role="status" hidden></p>
+    <dl class="stats" id="stats"></dl>
+
+    <section id="sky">
+      <h2>The sun's trip across the sky</h2>
+      <p>The higher the sun climbs, the longer it stays up. Move the clock to move the sun.</p>
+      <div class="chart" id="sky-chart"></div>
+      <label class="clock"><span id="clock-text"></span><input type="range" id="clock" min="0" max="1439"></label>
+    </section>
+
+    <section id="year">
+      <h2>Day and night, all year long</h2>
+      <p>Each day is one thin stripe, from midnight at the bottom to midnight at the top. Yellow is daytime. Tap any day to pick it.</p>
+      <p class="readout" id="year-readout"></p>
+      <div class="chart" id="year-chart"></div>
+      <button data-print="year">Print this chart</button>
+    </section>
+
+    <section id="months">
+      <h2>How much daylight does each month add?</h2>
+      <p>Bars going up mean we gain daylight that month. Bars going down mean we lose it. The numbers are minutes.</p>
+      <div class="chart" id="month-chart"></div>
+    </section>
+
+    <div class="pair">
+      <section id="tilt">
+        <h2>Why does it happen?</h2>
+        <p id="tilt-text"></p>
+        <div class="chart" id="tilt-chart"></div>
+      </section>
+
+      <section id="countdown">
+        <h2>Sunset countdown</h2>
+        <p id="countdown-text"></p>
+        <div class="table-scroll"><table id="countdown-table"></table></div>
+      </section>
+    </div>
+
+    <section id="mystery">
+      <h2>The shortest-day mystery</h2>
+      <p id="mystery-text"></p>
+      <ol class="cards" id="mystery-cards"></ol>
+      <p id="mystery-why"></p>
+    </section>
+
+    <section id="table">
+      <h2 id="table-title"></h2>
+      <p>Sunset time minus sunrise time equals daylight. Check one! (You might be off by 1 minute, because we round the seconds.)</p>
+      <div class="buttons no-print">
+        <button id="prev-month">◀ Month before</button>
+        <button id="next-month">Month after ▶</button>
+        <button data-print="table">Print this table</button>
+        <button data-print="log">Print a sunset log to fill in</button>
+      </div>
+      <div class="table-scroll"><table id="month-table"></table></div>
+    </section>
+
+    <section id="log">
+      <h2>My sunset log</h2>
+      <p id="log-text"></p>
+      <table id="log-table"></table>
+    </section>
+  </main>
+
+  <footer class="wrap">
+    <p>Times are worked out with the same sun math scientists at NOAA use, for a flat horizon. If there are mountains or tall buildings in the way, you will see the sun disappear earlier. <strong>Never look straight at the sun.</strong></p>
+  </footer>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
