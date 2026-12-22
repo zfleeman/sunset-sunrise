@@ -16,6 +16,7 @@
 
   <div class="controls wrap">
     <label class="field">Place <select id="place"></select></label>
+    <label class="field">Zip code <input id="zip" inputmode="numeric" autocomplete="postal-code" placeholder="80202"></label>
     <label class="field">Day <input type="date" id="date" required></label>
     <button id="today">Today</button>
   </div>
@@ -96,6 +97,7 @@
 
   <footer class="wrap">
     <p>Times are worked out with the same sun math scientists at NOAA use, for a flat horizon. If there are mountains or tall buildings in the way, you will see the sun disappear earlier. <strong>Never look straight at the sun.</strong></p>
+    <p class="no-print">Zip code places come from <a href="https://www.geonames.org">GeoNames</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>).</p>
   </footer>
   <script type="module" src="app.js"></script>
 </body>

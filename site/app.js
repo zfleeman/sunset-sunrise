@@ -3,6 +3,7 @@ import { altitude, fromDay, minutesNowIn, sunDay, toDay, todayIn } from "./sun.j
 
 const $ = (id) => document.getElementById(id);
 const HERE = "here"; // value of the "Where I am" choice in the place list
+const ZIP = "zip"; // value of the choice added after someone types a zip code
 
 let place = PLACES[0];
 let day = todayIn(place.timeZone); // the picked day
@@ -448,6 +449,40 @@ function say(text) {
   $("message").hidden = !text;
 }
 
+// Add the zip code's town to the place list, or replace the last one that was typed.
+function chooseZipPlace(zipPlace) {
+  const option = $("place").querySelector(`option[value=${ZIP}]`) ?? new Option("", ZIP);
+  option.textContent = zipPlace.name;
+  $("place").add(option);
+  $("place").value = ZIP;
+}
+
+// The zip code list is split into ten files by first digit, so only a small one is downloaded.
+async function useZip(zip) {
+  let data;
+  try {
+    const response = await fetch(`zips/${zip[0]}.json`);
+    if (!response.ok) throw new Error(response.status);
+    data = await response.json();
+  } catch {
+    say("We could not load the zip code list. Check the internet and try again.");
+    return;
+  }
+  if ($("zip").value !== zip) return; // the zip code or place changed while we were waiting
+  const found = data.zips[zip];
+  if (!found) {
+    say(`We do not know the zip code ${zip}. Check the numbers, or try one nearby.`);
+    return;
+  }
+  say("");
+  const [name, lat, lon, zone] = found;
+  const zipPlace = { name, lat, lon, timeZone: data.zones[zone] };
+  localStorage.setItem("zipPlace", JSON.stringify(zipPlace));
+  localStorage.setItem("place", ZIP);
+  chooseZipPlace(zipPlace);
+  usePlace(zipPlace);
+}
+
 // The location stays in this browser. It is never sent anywhere.
 function useMyLocation() {
   say("Finding where you are…");
@@ -466,7 +501,7 @@ function useMyLocation() {
     },
     () => {
       say("We could not find where you are, so pick a place from the list.");
-      $("place").value = Math.max(0, PLACES.indexOf(place));
+      $("place").value = localStorage.getItem("place") ?? 0;
     },
   );
 }
@@ -477,9 +512,15 @@ if (window.isSecureContext && navigator.geolocation) $("place").add(new Option("
 
 const savedPlace = localStorage.getItem("place");
 const savedHere = localStorage.getItem("here");
+const savedZip = localStorage.getItem("zipPlace");
+if (savedZip) chooseZipPlace(JSON.parse(savedZip));
+$("place").value = 0;
 if (savedPlace === HERE && savedHere && window.isSecureContext) {
   place = JSON.parse(savedHere);
   $("place").value = HERE;
+} else if (savedPlace === ZIP && savedZip) {
+  place = JSON.parse(savedZip);
+  $("place").value = ZIP;
 } else if (PLACES[savedPlace]) {
   place = PLACES[savedPlace];
   $("place").value = savedPlace;
@@ -487,10 +528,20 @@ if (savedPlace === HERE && savedHere && window.isSecureContext) {
 
 $("place").addEventListener("change", (event) => {
   stop();
-  if (event.target.value === HERE) return useMyLocation();
+  $("zip").value = "";
+  const choice = event.target.value;
+  if (choice === HERE) return useMyLocation();
   say("");
-  localStorage.setItem("place", event.target.value);
-  usePlace(PLACES[event.target.value]);
+  localStorage.setItem("place", choice);
+  usePlace(choice === ZIP ? JSON.parse(localStorage.getItem("zipPlace")) : PLACES[choice]);
+});
+$("zip").addEventListener("input", (event) => {
+  const zip = event.target.value.replace(/\D/g, "").slice(0, 5);
+  event.target.value = zip;
+  say("");
+  if (zip.length < 5) return;
+  stop();
+  useZip(zip);
 });
 $("date").addEventListener("change", (event) => {
   stop();

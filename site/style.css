@@ -35,7 +35,7 @@ header p { font-size: 20px; color: var(--ink-2); margin: 0; }
 #day-label { flex: none; width: 3.6em; text-align: right; font-variant-numeric: tabular-nums; }
 .field { display: flex; align-items: center; gap: 8px; color: var(--ink-2); }
 
-button, select, input[type="date"] {
+button, select, input[type="date"], #zip {
   font: inherit;
   min-height: 44px;
   padding: 6px 14px;
@@ -45,6 +45,9 @@ button, select, input[type="date"] {
   border-radius: 10px;
   touch-action: manipulation;
 }
+#zip { width: 5.6em; }
+#zip::placeholder { color: #8a91aa; }
+footer a { color: inherit; }
 button { cursor: pointer; }
 button:hover { background: #e9edf8; }
 select { -webkit-appearance: none; appearance: none; padding-right: 36px; background: var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%231d2340' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 14px center; }
@@ -130,7 +133,7 @@ footer { color: var(--ink-2); font-size: 16px; padding-bottom: 32px; }
   * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
   body { background: #fff; font-size: 11pt; }
   #year-place { display: inline; }
-  .controls, .day-bar, button:not(.day-button), .clock { display: none; }
+  .controls, .day-bar, .no-print, button:not(.day-button), .clock { display: none; }
   section { padding: 0; margin-bottom: 18px; break-inside: avoid; }
   .wrap { max-width: none; padding: 0; }
   header { padding-top: 0; }

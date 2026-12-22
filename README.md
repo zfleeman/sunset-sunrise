@@ -10,8 +10,9 @@ The page is plain HTML, CSS, and JavaScript, with no build step and no libraries
 - `site/places.js`: the list of places. The first one is the default.
 - `site/app.js`: draws the charts and tables and handles the buttons.
 - `test/usno.json`: sunrise and sunset times from the US Naval Observatory, used to check the math.
+- `site/zips/`: towns, locations, and time zones for US zip codes, split by first digit. `uv run build_zips.py` rebuilds them from [GeoNames](https://www.geonames.org) data (CC BY 4.0).
 
-"Where I am" in the place list asks the browser for its location. Browsers only allow that over HTTPS. The location is saved in that browser and is never sent anywhere.
+"Where I am" in the place list asks the browser for its location. Browsers only allow that over HTTPS. The location is saved in that browser and is never sent anywhere. Typed zip codes are looked up in the files above, not in an outside service.
 
 ## Run it locally
 

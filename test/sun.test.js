@@ -43,3 +43,29 @@ test("Denver's clocks jump ahead on March 14, 2027", () => {
   const offset = (date) => sunDay(toDay(2027, 3, date), PLACES[0]).offset;
   assert.equal(offset(14) - offset(13), 60);
 });
+
+test("zip codes have the right town and time zone", () => {
+  const expected = {
+    "80202": ["Denver, CO", "America/Denver"],
+    "85001": ["Phoenix, AZ", "America/Phoenix"],
+    "86515": ["Window Rock, AZ", "America/Denver"], // the Navajo Nation changes its clocks, unlike the rest of Arizona
+    "10001": ["New York, NY", "America/New_York"],
+    "00901": ["San Juan, PR", "America/Puerto_Rico"],
+  };
+  for (const [zip, [name, timeZone]] of Object.entries(expected)) {
+    const data = JSON.parse(readFileSync(new URL(`../site/zips/${zip[0]}.json`, import.meta.url)));
+    assert.equal(data.zips[zip][0], name);
+    assert.equal(data.zones[data.zips[zip][3]], timeZone);
+  }
+});
+
+test("every zip code gives a usable day", () => {
+  for (let digit = 0; digit < 10; digit++) {
+    const { zips, zones } = JSON.parse(readFileSync(new URL(`../site/zips/${digit}.json`, import.meta.url)));
+    for (const [zip, [, lat, lon, zone]] of Object.entries(zips)) {
+      const { noon, daylight } = sunDay(toDay(2027, 3, 20), { lat, lon, timeZone: zones[zone] });
+      // Solar noon lands near clock noon only when the location and time zone agree. Western Alaska can be past 3 PM.
+      assert.ok(noon > 660 && noon < 940 && daylight > 700 && daylight < 760, `${zip}: noon ${noon}, daylight ${daylight}`);
+    }
+  }
+});
