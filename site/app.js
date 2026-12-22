@@ -436,6 +436,7 @@ function startClock() {
 }
 
 function usePlace(next) {
+  $("welcome").hidden = true;
   place = next;
   cache = new Map();
   windowYear = null;
@@ -535,13 +536,23 @@ $("place").addEventListener("change", (event) => {
   localStorage.setItem("place", choice);
   usePlace(choice === ZIP ? JSON.parse(localStorage.getItem("zipPlace")) : PLACES[choice]);
 });
-$("zip").addEventListener("input", (event) => {
-  const zip = event.target.value.replace(/\D/g, "").slice(0, 5);
-  event.target.value = zip;
+for (const id of ["zip", "welcome-zip"]) {
+  $(id).addEventListener("input", (event) => {
+    const zip = event.target.value.replace(/\D/g, "").slice(0, 5);
+    event.target.value = zip;
+    say("");
+    if (zip.length < 5) return;
+    $("zip").value = zip; // both boxes show the same zip code
+    stop();
+    useZip(zip);
+  });
+}
+$("welcome").hidden = savedPlace !== null;
+$("stay").addEventListener("click", () => {
+  localStorage.setItem("place", 0);
+  $("zip").value = "";
   say("");
-  if (zip.length < 5) return;
-  stop();
-  useZip(zip);
+  $("welcome").hidden = true;
 });
 $("date").addEventListener("change", (event) => {
   stop();

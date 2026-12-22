@@ -35,7 +35,7 @@ header p { font-size: 20px; color: var(--ink-2); margin: 0; }
 #day-label { flex: none; width: 3.6em; text-align: right; font-variant-numeric: tabular-nums; }
 .field { display: flex; align-items: center; gap: 8px; color: var(--ink-2); }
 
-button, select, input[type="date"], #zip {
+button, select, input[type="date"], .zip {
   font: inherit;
   min-height: 44px;
   padding: 6px 14px;
@@ -46,7 +46,8 @@ button, select, input[type="date"], #zip {
   touch-action: manipulation;
 }
 #zip { width: 5.6em; }
-#zip::placeholder { color: #8a91aa; }
+#welcome-zip { width: 7em; }
+.zip::placeholder { color: #8a91aa; }
 footer a { color: inherit; }
 button { cursor: pointer; }
 button:hover { background: #e9edf8; }
@@ -61,7 +62,10 @@ input[type="range"]::-moz-range-track { height: 10px; border-radius: 5px; backgr
 input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 34px; height: 34px; margin-top: -12px; border-radius: 50%; background: var(--sun); border: 3px solid #fff; box-shadow: 0 1px 4px rgb(29 35 64 / 0.45); }
 input[type="range"]::-moz-range-thumb { width: 28px; height: 28px; border-radius: 50%; background: var(--sun); border: 3px solid #fff; box-shadow: 0 1px 4px rgb(29 35 64 / 0.45); }
 
-#message { margin-top: 16px; font-weight: 600; }
+.welcome { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; background: #fff0c2; border-radius: 14px; padding: 14px 18px; margin-bottom: 10px; }
+.welcome label { flex: 1 1 260px; }
+.welcome[hidden] { display: none; }
+#message { margin: 6px 0; font-weight: 600; }
 
 .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 20px 0; }
 .stats div, section { background: var(--card); border-radius: 14px; }

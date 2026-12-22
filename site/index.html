@@ -14,9 +14,19 @@
     <p id="subhead"></p>
   </header>
 
+  <!-- Shown until someone picks a place, so visitors know they are looking at Denver. -->
+  <div class="wrap no-print">
+    <div class="welcome" id="welcome" hidden>
+      <label for="welcome-zip"><strong>Where do you live?</strong> Type your zip code to see your own sunsets.</label>
+      <input class="zip" id="welcome-zip" inputmode="numeric" autocomplete="postal-code" placeholder="Zip code">
+      <button id="stay">Stay in Denver</button>
+    </div>
+    <p id="message" role="status" hidden></p>
+  </div>
+
   <div class="controls wrap">
     <label class="field">Place <select id="place"></select></label>
-    <label class="field">Zip code <input id="zip" inputmode="numeric" autocomplete="postal-code" placeholder="80202"></label>
+    <label class="field">Zip code <input class="zip" id="zip" inputmode="numeric" autocomplete="postal-code" placeholder="80202"></label>
     <label class="field">Day <input type="date" id="date" required></label>
     <button id="today">Today</button>
   </div>
@@ -31,7 +41,6 @@
   </div>
 
   <main class="wrap">
-    <p id="message" role="status" hidden></p>
     <dl class="stats" id="stats"></dl>
 
     <section id="sky">
